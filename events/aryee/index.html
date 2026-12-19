@@ -353,6 +353,7 @@ if(route==='host'&&$('desk')&&(old!==JSON.stringify(book)||!$('desk').querySelec
 const fresh=t=>book[t].filter(x=>!x.ok&&!x.private).length
 function showDesk(t){
 if(t)tab=t
+if(!book)return // still loading; the chosen tab opens as soon as it arrives
 if(!tab)tab=fresh('wish')?'wish':fresh('photo')?'photo':'guest'
 let people=r=>book.guest.filter(x=>x.reply===r).reduce((n,x)=>n+x.count,0),said={Yes:'Coming',Maybe:'Not sure yet',No:'Not coming'}
 let btn=(t,id,a,label)=>'<button '+(a==='approve'?'class="gold" ':'')+'onclick="act(\''+t+'\',\''+id+'\',\''+a+'\')">'+label+'</button>'
