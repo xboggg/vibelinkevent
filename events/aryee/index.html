@@ -328,8 +328,9 @@ try{for(let x of l)await api('host',{type:'wish',id:x.id,action:'approve'});awai
 setInterval(()=>{if(route==='host'&&token&&book&&!document.hidden&&!$('modal').open)desk()},30000)
 function download(){
 let cell=v=>'"'+String(v).replace(/^[=+\-@\t]/,"'$&").replaceAll('"','""')+'"' // stops a name from running as a spreadsheet formula
-let rows=[['Name','Phone','Reply','People','Date'],...book.guest.map(x=>[x.name,x.phone.replace(/^\+233(\d{9})$/,'0$1'),x.reply,x.count,new Date(x.at*1000).toISOString().slice(0,16).replace('T',' ')])]
-let a=document.createElement('a');a.download='Aryee-guest-list.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.click()}
+let tel=p=>p.replace(/^\+233(\d\d)(\d{3})(\d{4})$/,'0$1 $2 $3').replace(/^(\+?\d{3})(\d{3})(\d{2,})$/,'$1 $2 $3') // spaces stop Excel from turning a phone number into 2.4E+08
+let rows=[['Name','Phone','Reply','People','Date'],...book.guest.map(x=>[x.name,tel(x.phone),x.reply,x.count,new Date(x.at*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})])]
+let a=document.createElement('a');a.download='Aryee-guest-list.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map((v,i)=>i===1?'"'+v+'"':cell(v)).join(',')).join('\r\n')],{type:'text/csv'}));a.click()}
 
 // ---- forms ----
 function fits(file){if(file.size>MAX_MB*1024*1024)throw Error('That photo is '+(file.size/1048576).toFixed(1)+' MB. The limit is '+MAX_MB+' MB. Please choose a smaller photo.')}
