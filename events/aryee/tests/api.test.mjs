@@ -37,6 +37,14 @@ test('blessing shows only after approval; private never shows',async()=>{
   await call('host',{type:'wish',id:w.id,action:'hide'},KEY)
   assert.equal((await call('state')).json.wish.length,0);assert.equal((await host()).wish.length,2)
   assert.equal((await call('host',{type:'guest',id:'x',action:'hide'},KEY)).status,400)})
+test('a wisher\'s number is optional, checked, and reaches only the family',async()=>{
+  assert.equal((await call('wish',{name:'Abla',msg:'God bless her',phone:'020 777 0001'})).status,200)
+  assert.equal((await call('wish',{name:'Abla',msg:'x',phone:'hello'})).status,400)
+  assert.equal((await call('wish',{name:'Abla',msg:'x',phone:['0207770001']})).status,200)
+  const w=(await host()).wish.find(x=>x.msg==='God bless her');assert.equal(w.phone,'+233207770001')
+  await call('host',{type:'wish',id:w.id,action:'approve'},KEY)
+  const s=(await call('state')).json;assert.deepEqual(s.wish,[{name:'Abla',msg:'God bless her'}]);assert.ok(!JSON.stringify(s).includes('7770001'))
+  await call('host',{type:'wish',id:w.id,action:'remove'},KEY)})
 test('photo: hidden until approved, removed for good, non-pictures refused',async()=>{
   assert.equal((await call('photo',{src:JPG,name:'Ama <b>'})).status,200)
   const id=(await host()).photo[0].id

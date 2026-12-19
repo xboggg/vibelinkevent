@@ -135,10 +135,12 @@ case 'wish':
     $name = text($v['name'] ?? '', 100);
     $msg = text($v['msg'] ?? '', 500);
     if ($name === '' || $msg === '') fail('Please type your name and your blessing.');
+    $phone = phone($v['phone'] ?? '');   // optional, for a thank-you message; only the family page ever sends it out
+    if ($phone === '' && text($v['phone'] ?? '', 40) !== '') fail('Please check your phone number, or leave it blank.');
     slow_down();
-    change('wish', function (array &$list) use ($name, $msg, $v): void {
+    change('wish', function (array &$list) use ($name, $msg, $phone, $v): void {
         if (count($list) >= MAX['wish']) fail('The sky is full of blessings. Thank you!', 409);
-        $list[] = ['id' => new_id(), 'name' => $name, 'msg' => $msg, 'private' => !empty($v['private']), 'ok' => false, 'at' => time()];
+        $list[] = ['id' => new_id(), 'name' => $name, 'phone' => $phone, 'msg' => $msg, 'private' => !empty($v['private']), 'ok' => false, 'at' => time()];
     });
     out(['ok' => true]);
 
