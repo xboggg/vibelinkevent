@@ -148,7 +148,7 @@ const sure=E.venueConfirmed&&E.venue,hall=sure?E.venue:E.town,place=sure?[E.town
 const person='<label>Your name<input required name="name" autocomplete="name" maxlength="100"></label>',submit='<button class="gold">Send</button>',rsvp='<a class="gold" href="#rsvp">RSVP Now</a>'
 const mapLink='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([E.venue,E.landmark,E.town,'Ghana'].filter(Boolean).join(' '))
 const dateLink='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(E.name+' · Outdooring')+'&dates=20261227T100000Z/20261227T130000Z&location='+encodeURIComponent([sure&&E.venue,sure&&E.landmark,E.town,'Ghana'].filter(Boolean).join(', '))+'&details='+encodeURIComponent(location.origin+location.pathname)
-const programme='<hr><h3>Order of the day</h3>'+(E.programme.length?'<ol class="programme">'+E.programme.map(x=>'<li><b>'+esc(x.time)+'</b><span>'+esc(x.title)+'</span></li>').join('')+'</ol>':'<p>The family will share this here soon.</p>')
+const programme=E.programme.length?'<hr><h3>Order of the day</h3><ol class="programme">'+E.programme.map(x=>'<li><b>'+esc(x.time)+'</b><span>'+esc(x.title)+'</span></li>').join('')+'</ol>':''
 
 function stars(){if(!$('sky'))return
 let w=state.wish;$('sky').innerHTML=w.length?w.slice(-24).map((x,i)=>'<button class="point" aria-label="Blessing from '+esc(x.name)+'" style="left:'+(10+(i%6)*16)+'%;top:'+(12+Math.floor(i/6)*24+(i%3)*3)+'%;animation-delay:-'+i+'s" onclick="bless('+(Math.max(0,w.length-24)+i)+')">✦</button>').join(''):'<br><br><br>✦<p>The first star is waiting for a blessing.</p>'

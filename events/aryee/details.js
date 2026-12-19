@@ -16,7 +16,7 @@ window.EVENT = {
   landmark: '',           // like "Opposite the main station"
   venueConfirmed: false,  // change to true once the family has confirmed the venue
 
-  // Order of the day, like: { time: '10:00 AM', title: 'Guests arrive' },
+  // Order of the day (the family has none; blank hides the section), like: { time: '10:00 AM', title: 'Guests arrive' },
   programme: [],
 
   // Family portraits, like: 'img/portrait1.webp'
