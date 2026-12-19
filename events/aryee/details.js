@@ -1,0 +1,24 @@
+// Baby Aryee's outdooring: every detail that may change is here.
+// Leave something blank ('') and the page hides it. Never put a made-up phone number here.
+// IMPORTANT: anyone can read this file. Do not write her full name here before the ceremony if it is a secret.
+window.EVENT = {
+  name: 'Baby Aryee',
+  parents: 'Mr Aryee and Mrs Aryee',
+
+  // Numbers guests can reach. whatsapp: false hides the WhatsApp button for that number.
+  phones: [
+    { number: '0546270505', whatsapp: true },
+    { number: '0244686302', whatsapp: true },
+  ],
+
+  venue: '',              // like 'Global View Hotel'; only the town shows until venueConfirmed is true
+  town: 'Kasoa',
+  landmark: '',           // like "Opposite the main station"
+  venueConfirmed: false,  // change to true once the family has confirmed the venue
+
+  // Order of the day, like: { time: '10:00 AM', title: 'Guests arrive' },
+  programme: [],
+
+  // Family portraits, like: 'img/portrait1.webp'
+  portraits: [],
+}
