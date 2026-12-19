@@ -87,7 +87,8 @@ case 'state':
     out([
         'wish'  => array_values(array_map(fn($w) => ['name' => $w['name'], 'msg' => $w['msg']],
                    array_filter(read_list('wish'), fn($w) => $w['ok'] && !$w['private']))),
-        'photo' => array_column(array_filter(read_list('photo'), fn($p) => $p['ok']), 'id'),
+        'photo' => array_values(array_map(fn($p) => ['id' => $p['id'], 'w' => $p['w'] ?? 4, 'h' => $p['h'] ?? 3, 'name' => $p['name'] ?? ''],
+                   array_filter(read_list('photo'), fn($p) => $p['ok']))),
     ]);
 
 case 'image':
@@ -147,10 +148,11 @@ case 'photo':
     $raw = str_starts_with($src, 'data:image/jpeg;base64,') ? base64_decode(substr($src, 23), true) : false;
     $size = $raw ? @getimagesizefromstring($raw) : false;
     if (!$size || $size[2] !== IMAGETYPE_JPEG || $size[0] * $size[1] > 4_000_000) fail('That file is not a picture we can use. Please choose a photo.');
+    $name = text($v['name'] ?? '', 60);
     $image = @imagecreatefromstring($raw);
     if (!$image) fail('That file is not a picture we can use. Please choose a photo.');
     slow_down();
-    change('photo', function (array &$list) use ($image): void {
+    change('photo', function (array &$list) use ($image, $size, $name): void {
         if (count($list) >= MAX['photo'] || count(array_filter($list, fn($p) => !$p['ok'])) >= MAX_WAITING_PHOTOS) {
             fail('The album is full for now. Please try again later.', 409);
         }
@@ -158,7 +160,7 @@ case 'photo':
         if (!is_dir(DATA . '/photos')) mkdir(DATA . '/photos', 0770, true);
         // Saving a fresh copy removes hidden details such as the place the photo was taken.
         if (!imagejpeg($image, photo_path($id), 80)) fail('Sorry, this could not be saved. Please try again.', 500);
-        $list[] = ['id' => $id, 'ok' => false, 'at' => time()];
+        $list[] = ['id' => $id, 'name' => $name, 'w' => $size[0], 'h' => $size[1], 'ok' => false, 'at' => time()];
     });
     out(['ok' => true]);
 
@@ -170,7 +172,7 @@ case 'host':
     $v = body();
     $type = $v['type'] ?? '';
     $action = $v['action'] ?? '';
-    if (!in_array($type, ['guest', 'wish', 'photo'], true) || !in_array($action, ['approve', 'remove'], true) || ($type === 'guest' && $action === 'approve')) fail('Not allowed.');
+    if (!in_array($type, ['guest', 'wish', 'photo'], true) || !in_array($action, ['approve', 'hide', 'remove'], true) || ($type === 'guest' && $action !== 'remove')) fail('Not allowed.');
     $found = change($type, function (array &$list) use ($v, $type, $action): bool {
         foreach ($list as $i => $item) {
             if ($item['id'] !== ($v['id'] ?? '')) continue;
@@ -178,7 +180,7 @@ case 'host':
                 if ($type === 'photo') @unlink(photo_path($item['id']));
                 unset($list[$i]);
             } elseif (empty($item['private'])) {
-                $list[$i]['ok'] = true;
+                $list[$i]['ok'] = $action === 'approve';
             }
             return true;
         }
