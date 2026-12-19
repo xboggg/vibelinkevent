@@ -212,6 +212,12 @@ export default function WeddingInvitations() {
                 <Link to="/pricing">Compare All Packages</Link>
               </Button>
             </div>
+            <p className="mt-4 text-sm text-gray-500">
+              Planning from the UK, US, Canada, or Europe?{" "}
+              <Link to="/diaspora" className="font-semibold text-rose-600 hover:underline">
+                See our Diaspora &amp; Homecoming guide →
+              </Link>
+            </p>
           </motion.div>
         </div>
       </section>

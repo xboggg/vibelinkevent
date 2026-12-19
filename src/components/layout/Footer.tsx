@@ -24,6 +24,9 @@ const quickLinks = [{
   name: "Pricing",
   href: "/pricing"
 }, {
+  name: "Diaspora & Homecoming",
+  href: "/diaspora"
+}, {
   name: "Book Consultation",
   href: "/book-consultation"
 }, {

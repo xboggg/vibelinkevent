@@ -20,6 +20,7 @@ const ROUTES = [
   "/get-started",
   "/book-consultation",
   "/referral",
+  "/diaspora",
   "/wedding-invitations",
   "/funeral-programs",
   "/naming-ceremony",

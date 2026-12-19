@@ -116,7 +116,8 @@ Skips the source-rebuild path and the prerender step. Prerender (`/opt/prerender
 | `/templates/:slug` | `pages/TemplateDetail.tsx` | Individual template detail |
 | `/blog` | `pages/Blog.tsx` | Blog listing (Supabase-backed) |
 | `/blog/:slug` | `pages/BlogDetail.tsx` | Blog post |
-| `/pricing` | `pages/Pricing.tsx` | 11 event-based packages + Bespoke + interactive calculator + referral tiers. See §7A for full pricing. |
+| `/pricing` | `pages/Pricing.tsx` | 11 event-based packages + Bespoke + interactive calculator + referral tiers + GHS/USD/GBP/EUR toggle. See §7A for full pricing. |
+| `/diaspora` (`/homecoming` redirects) | `pages/DiasporaHomecoming.tsx` | B2C diaspora & December homecoming landing page — early-Jan milestones + 2027 destination wedding pipeline, currency toggle, friction solvers, live showcases, pre-filled `/get-started` CTAs. |
 | `/get-started` | `pages/GetStarted.tsx` | Order form wizard (6 steps). Supports `?template=<slug>`, `?package=<slug>`, `?eventType=<Capitalized>`, `?addons=<csv>`, `?plan=<full\|split>`, `?ref=<code>` — all case-insensitive. Wizard skips step 1 when arriving with a package pre-selection. |
 | `/contact`, `/faq`, `/how-it-works`, `/track-order`, etc. | Various | Supporting pages |
 
@@ -696,6 +697,12 @@ If you want the doc on the server too (for `/root` reference), scp it manually �
 ---
 
 ## 14. Session History
+
+### December 19, 2026 session — Sprint 2 (B2C Diaspora & Homecoming landing page `/diaspora`)
+
+- **New route `/diaspora` (`src/pages/DiasporaHomecoming.tsx`, plus `/homecoming` → `/diaspora` redirect in `App.tsx`):** Built a conversion-focused B2C landing page tailored for both immediate Dec/Jan family milestones (Milestone Birthdays, Naming/Outdoorings with 48h Rush) and 2027 destination engagements & weddings planned from abroad.
+- **Integrated Sprint 1 infrastructure:** Uses `useCurrency()` + `CurrencyToggle` synced with `EVENT_PACKAGES`, showcases real shipped client links (`eric-sherita-save-the-date`, `frank-hannah-engagement`, `baby-boy-coleman-christening`), highlights Ghana ground-friction add-ons (`book-a-ride`, `nearby-accommodation`, `livestream`, `momo-tracking`, `twi-subtitles`), includes a `WhatsAppFAQ` for overseas buyers, and cross-links to `techtrendi.com` for guest travel readiness.
+- **Navigation, SEO & Prerender wiring:** Added `/diaspora` to `Footer.tsx`, `WeddingInvitations.tsx` cross-link, `scripts/generate-sitemap.mjs`, and `prerender.js`.
 
 ### December 19, 2026 session — Sprint 1 (Diaspora currency clarity, URL pre-fill & stats alignment)
 

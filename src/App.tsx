@@ -53,6 +53,7 @@ const DesignsPreview = lazy(() => import("./pages/DesignsPreview"));
 const BlogArticlePreview = lazy(() => import("./pages/BlogArticlePreview"));
 const BookConsultation = lazy(() => import("./pages/BookConsultation"));
 const Referral = lazy(() => import("./pages/Referral"));
+const DiasporaHomecoming = lazy(() => import("./pages/DiasporaHomecoming"));
 const WeddingInvitations = lazy(() => import("./pages/events/WeddingInvitations"));
 const EngagementInvitations = lazy(() => import("./pages/events/EngagementInvitations"));
 const FuneralPrograms = lazy(() => import("./pages/events/FuneralPrograms"));
@@ -125,6 +126,8 @@ const App = () => (
               <Route path="/book-consultation" element={<BookConsultation />} />
               <Route path="/ref/:code" element={<Referral />} />
               <Route path="/referral" element={<Referral />} />
+              <Route path="/diaspora" element={<DiasporaHomecoming />} />
+              <Route path="/homecoming" element={<Navigate to="/diaspora" replace />} />
               <Route path="/wedding-invitations" element={<WeddingInvitations />} />
               <Route path="/engagement-invitations" element={<EngagementInvitations />} />
               <Route path="/funeral-programs" element={<FuneralPrograms />} />
