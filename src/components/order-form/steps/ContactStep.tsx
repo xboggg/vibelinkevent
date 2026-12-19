@@ -15,6 +15,8 @@ import { format } from "date-fns";
 import { contactSchema } from "@/lib/validationSchemas";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCurrency } from "@/hooks/useCurrency";
+import { formatCurrencyAmount } from "@/lib/currency";
 
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6Lf0VCAtAAAAAGSPD2A1HcfFaQlNiTcCaDaXC8vc";
 
@@ -48,6 +50,7 @@ export const ContactStep = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isVerifying, setIsVerifying] = useState(false);
   const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
+  const [currency] = useCurrency();
   
   const selectedEvent = eventTypes.find((e) => e.id === formData.eventType);
   const selectedPackage = packages.find((p) => p.id === formData.selectedPackage);
@@ -433,13 +436,21 @@ export const ContactStep = ({
 
         <div className="border-t border-border pt-3 flex justify-between items-center">
           <span className="text-lg font-bold text-foreground">Total</span>
-          <span className="text-2xl font-bold text-primary">
-            GHS {total.toLocaleString()}
-          </span>
+          <div className="text-right">
+            <span className="text-2xl font-bold text-primary block">
+              GHS {total.toLocaleString()}
+            </span>
+            {currency !== "GHS" && (
+              <span className="text-xs font-semibold text-muted-foreground">
+                ({formatCurrencyAmount(total, currency, { approxPrefix: true })})
+              </span>
+            )}
+          </div>
         </div>
 
         <p className="text-xs text-muted-foreground">
-          50% deposit (GHS {Math.round(total / 2).toLocaleString()}) required to start. Balance due on delivery.
+          50% deposit (GHS {Math.round(total / 2).toLocaleString()}
+          {currency !== "GHS" ? ` / ${formatCurrencyAmount(Math.round(total / 2), currency, { approxPrefix: true })}` : ""}) required to start. Balance due on delivery.
         </p>
       </div>
 

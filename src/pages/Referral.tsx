@@ -105,8 +105,8 @@ export default function Referral() {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { value: "100+", label: "Invitations Created" },
-                  { value: "98%", label: "Satisfaction" },
+                  { value: "50+", label: "Invitations Created" },
+                  { value: "98%", label: "Satisfaction Rate" },
                   { value: "48hr", label: "Rush Delivery" },
                 ].map((s, i) => (
                   <div key={i} className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 text-center">

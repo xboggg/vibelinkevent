@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { OrderFormWizard } from "@/components/order-form/OrderFormWizard";
-import { OrderFormData } from "@/data/orderFormData";
+import { OrderFormData, addOns } from "@/data/orderFormData";
 import { toast } from "sonner";
 import SEO from "@/components/SEO";
 import { Gift, Clock, MessageCircle, Shield, Sparkles, CheckCircle2, ArrowLeft } from "lucide-react";
@@ -43,23 +43,52 @@ const GetStarted = () => {
   const preselectedPackage = preselectedPkg?.id || "";
   const preselectedEventType = preselectedPkg?.id || "";
 
-  // Calculator addon IDs → order-form addon IDs. The calculator uses the
-  // UNIVERSAL_ADDONS set (eventPackages.ts) but the order form uses the addOns
-  // set (orderFormData.ts) which is a separate catalogue. Mapped entries
-  // pre-check the matching add-on on step 5; rush-48h maps to step 6's
-  // deliveryUrgency instead of an add-on.
+  // Calculator & campaign addon IDs → order-form addon IDs.
+  // Supports every direct order-form add-on ID (e.g. qr-checkin, book-a-ride,
+  // nearby-accommodation, livestream, momo-tracking, photo-booth) plus
+  // eventPackages.ts aliases so pricing calculator links and campaign pages
+  // pre-fill cleanly. Any add-on already included in the chosen package is
+  // filtered out so the banner count matches what AddOnsStep keeps.
+  // rush-48h maps to Step 5's deliveryUrgency instead of an add-on.
   const CALC_TO_FORM_ADDON: Record<string, string> = {
-    "custom-domain":    "custom-domain",
-    "hosting-6mo":      "hosting-6m",
-    "hosting-1yr":      "hosting-1y",
-    "extra-revision":   "extra-revision",
-    "white-label":      "white-label",
-    "priority-support": "priority-support",
-    "ai-photo-restore": "ai-photo-restore",
+    "custom-domain":      "custom-domain",
+    "sub-domain":         "custom-domain",
+    "hosting-6mo":        "hosting-6m",
+    "hosting-6m":         "hosting-6m",
+    "hosting-1yr":        "hosting-1y",
+    "hosting-1y":         "hosting-1y",
+    "extra-revision":     "extra-revision",
+    "white-label":        "white-label",
+    "priority-support":   "priority-support",
+    "ai-photo-restore":   "ai-photo-restore",
+    "twi-subtitles":      "bilingual-twi",
+    "livestream-pro":     "livestream",
+    "nsawa-dashboard":    "momo-tracking",
+    "offering-dashboard": "momo-tracking",
   };
-  const calcAddonIds = addonsParam ? addonsParam.split(",") : [];
-  const preselectedAddons = calcAddonIds.map((id) => CALC_TO_FORM_ADDON[id]).filter(Boolean);
-  const preselectedRush = calcAddonIds.includes("rush-48h");
+  const validAddonIds = new Set(addOns.map((a) => a.id));
+  const calcAddonIds = addonsParam
+    ? addonsParam.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)
+    : [];
+  const preselectedAddons = Array.from(
+    new Set(
+      calcAddonIds
+        .map((id) => CALC_TO_FORM_ADDON[id] ?? (validAddonIds.has(id) ? id : ""))
+        .filter((id) => {
+          if (!id) return false;
+          const addon = addOns.find((a) => a.id === id);
+          if (!addon) return false;
+          if (preselectedPackage && addon.includedInPackages?.includes(preselectedPackage)) {
+            return false;
+          }
+          if (preselectedPackage && addon.applicableToPackages && !addon.applicableToPackages.includes(preselectedPackage)) {
+            return false;
+          }
+          return true;
+        })
+    )
+  );
+  const preselectedRush = calcAddonIds.includes("rush-48h") || calcAddonIds.includes("rush");
 
   const handleFormComplete = (data: OrderFormData) => {
     toast.success("Order submitted successfully! We'll contact you on WhatsApp within 24 hours.");
@@ -136,7 +165,7 @@ const GetStarted = () => {
                 <div className="flex items-start gap-2">
                   <Sparkles className="h-4 w-4 text-secondary flex-shrink-0 mt-0.5" />
                   <div className="text-sm text-foreground">
-                    We've pre-filled your <strong className="text-secondary">{preselectedPkg.name}</strong> selection from the pricing calculator
+                    We've pre-filled your <strong className="text-secondary">{preselectedPkg.name}</strong> selection
                     {extrasCount > 0 && (
                       <> plus <strong className="text-secondary">{extrasCount} add-on{extrasCount > 1 ? "s" : ""}</strong></>
                     )}

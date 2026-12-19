@@ -6,6 +6,9 @@ import { CTASection } from "@/components/sections/CTASection";
 import { Check, X, Star, MessageCircle, Sparkles, Crown, Percent, Gift, Users, Banknote, ArrowRight, Calculator, Trash2, Shield } from "lucide-react";
 import { useState } from "react";
 import SEO, { createBreadcrumbSchema } from "@/components/SEO";
+import { CurrencyToggle } from "@/components/CurrencyToggle";
+import { useCurrency } from "@/hooks/useCurrency";
+import { formatCurrencyAmount, getCurrencyRateNote } from "@/lib/currency";
 import {
   EVENT_PACKAGES,
   UNIVERSAL_ADDONS,
@@ -43,6 +46,8 @@ const pricingSchema = {
 const packages = EVENT_PACKAGES.map((p) => ({
   name: p.name,
   slug: p.slug,
+  numericPrice: p.price,
+  priceSuffix: p.priceSuffix || "",
   price: p.priceLabel,
   description: p.tagline,
   popular: !!p.popular,
@@ -81,6 +86,7 @@ function PricingCalculator() {
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [paymentPlan, setPaymentPlan] = useState<"full" | "split">("full");
   const [refCode, setRefCode] = useState("");
+  const [currency, setCurrency] = useCurrency();
 
   const selectedPackageObj = selectedPackage
     ? calcPackages.find((p) => p.name === selectedPackage)
@@ -107,7 +113,10 @@ function PricingCalculator() {
             <Calculator className="h-6 w-6 text-primary" />
           </div>
           <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Price Calculator</h2>
-          <p className="text-muted-foreground">Build your package and see your total instantly</p>
+          <p className="text-muted-foreground mb-4">Build your package and see your total instantly</p>
+          <div className="flex justify-center">
+            <CurrencyToggle currency={currency} onChange={setCurrency} size="sm" />
+          </div>
         </motion.div>
 
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -130,7 +139,12 @@ function PricingCalculator() {
                       }`}
                     >
                       <p className={`font-bold text-sm ${isSelected ? "text-primary" : "text-foreground"}`}>{pkg.name}</p>
-                      <p className="text-lg font-black text-foreground mt-0.5">GHS {pkg.price.toLocaleString()}</p>
+                      <p className="text-lg font-black text-foreground mt-0.5">
+                        {formatCurrencyAmount(pkg.price, currency, { approxPrefix: currency !== "GHS" })}
+                      </p>
+                      {currency !== "GHS" && (
+                        <p className="text-[11px] text-muted-foreground">GHS {pkg.price.toLocaleString()}</p>
+                      )}
                     </button>
                   );
                 })}
@@ -166,7 +180,9 @@ function PricingCalculator() {
                         </span>
                       )}
                     </span>
-                    <span className="text-xs font-bold text-muted-foreground ml-2 flex-shrink-0">+GHS {addon.price.toLocaleString()}</span>
+                    <span className="text-xs font-bold text-muted-foreground ml-2 flex-shrink-0">
+                      +{formatCurrencyAmount(addon.price, currency, { approxPrefix: currency !== "GHS" })}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -206,21 +222,25 @@ function PricingCalculator() {
                   <div className="space-y-2 mb-4">
                     <div className="flex justify-between text-sm">
                       <span className="text-muted-foreground">{selectedPackage}</span>
-                      <span className="font-semibold">GHS {packageTotal.toLocaleString()}</span>
+                      <span className="font-semibold">
+                        {formatCurrencyAmount(packageTotal, currency, { approxPrefix: currency !== "GHS" })}
+                      </span>
                     </div>
                     {selectedAddOns.map(name => {
                       const a = calcAddOns.find(x => x.name === name);
                       return (
                         <div key={name} className="flex justify-between text-sm">
                           <span className="text-muted-foreground truncate max-w-[160px]">{name}</span>
-                          <span className="font-semibold flex-shrink-0">+{a?.price.toLocaleString()}</span>
+                          <span className="font-semibold flex-shrink-0">
+                            +{a ? formatCurrencyAmount(a.price, currency, { approxPrefix: currency !== "GHS" }) : 0}
+                          </span>
                         </div>
                       );
                     })}
                     {selectedAddOns.length > 0 && (
                       <div className="flex justify-between text-sm text-muted-foreground border-t border-border pt-2">
                         <span>Add-ons ({selectedAddOns.length})</span>
-                        <span>GHS {addOnsTotal.toLocaleString()}</span>
+                        <span>{formatCurrencyAmount(addOnsTotal, currency, { approxPrefix: currency !== "GHS" })}</span>
                       </div>
                     )}
                   </div>
@@ -228,13 +248,24 @@ function PricingCalculator() {
                   <div className="border-t border-border pt-4 mb-4">
                     <div className="flex justify-between items-baseline">
                       <span className="font-bold text-foreground">Total</span>
-                      <span className="text-2xl font-black text-primary">GHS {grandTotal.toLocaleString()}</span>
+                      <div className="text-right">
+                        <span className="text-2xl font-black text-primary block">
+                          {formatCurrencyAmount(grandTotal, currency, { approxPrefix: currency !== "GHS" })}
+                        </span>
+                        {currency !== "GHS" && (
+                          <span className="text-xs text-muted-foreground">GHS {grandTotal.toLocaleString()}</span>
+                        )}
+                      </div>
                     </div>
                     {paymentPlan === "split" && (
                       <div className="mt-2 p-3 bg-secondary/10 rounded-xl">
                         <p className="text-xs text-secondary font-semibold">50% deposit to start</p>
-                        <p className="text-lg font-black text-secondary">GHS {deposit.toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">Balance: GHS {(grandTotal - deposit).toLocaleString()} before delivery</p>
+                        <p className="text-lg font-black text-secondary">
+                          {formatCurrencyAmount(deposit, currency, { approxPrefix: currency !== "GHS" })}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Balance: {formatCurrencyAmount(grandTotal - deposit, currency, { approxPrefix: currency !== "GHS" })} before delivery
+                        </p>
                       </div>
                     )}
                   </div>
@@ -272,7 +303,11 @@ function PricingCalculator() {
                       Get Started <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
-                  <p className="text-xs text-muted-foreground text-center mt-3">Prices in GHS. Final quote confirmed via WhatsApp.</p>
+                  <p className="text-xs text-muted-foreground text-center mt-3">
+                    {currency === "GHS"
+                      ? "Prices in GHS. Final quote confirmed via WhatsApp."
+                      : "Indicative conversion. Final invoice is in GHS via WhatsApp / Paystack."}
+                  </p>
                 </>
               )}
             </div>
@@ -284,6 +319,8 @@ function PricingCalculator() {
 }
 
 const Pricing = () => {
+  const [currency, setCurrency] = useCurrency();
+
   const renderCellValue = (value: boolean | string) => {
     if (typeof value === "boolean") {
       return value ? (
@@ -370,6 +407,13 @@ const Pricing = () => {
       {/* Pricing Cards */}
       <section className="py-12 lg:py-16 bg-background">
         <div className="container mx-auto px-4 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8 pb-4 border-b border-border/60">
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {getCurrencyRateNote(currency)}
+            </p>
+            <CurrencyToggle currency={currency} onChange={setCurrency} />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
             {packages.map((pkg, index) => (
               <motion.div
@@ -394,7 +438,17 @@ const Pricing = () => {
                 <div className="text-center mb-4 pt-1">
                   <h3 className="text-lg font-bold text-foreground">{pkg.name}</h3>
                   <p className="text-muted-foreground text-xs mb-3">{pkg.description}</p>
-                  <div className="text-2xl lg:text-3xl font-bold text-foreground">{pkg.price}</div>
+                  <div className="text-2xl lg:text-3xl font-bold text-foreground">
+                    {currency === "GHS"
+                      ? pkg.price
+                      : formatCurrencyAmount(pkg.numericPrice, currency, {
+                          approxPrefix: true,
+                          suffix: pkg.priceSuffix,
+                        })}
+                  </div>
+                  {currency !== "GHS" && (
+                    <div className="text-xs text-muted-foreground mt-0.5">{pkg.price}</div>
+                  )}
                 </div>
 
                 <ul className="space-y-2 mb-5">

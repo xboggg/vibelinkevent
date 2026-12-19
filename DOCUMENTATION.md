@@ -1,6 +1,6 @@
 # VibeLink Event — Main Site Documentation
 
-> Last updated: 2026-07-26
+> Last updated: 2026-12-19
 > Repo: `vibelink/` (this folder) · GitHub `xboggg/vibelinkevent`
 > Live: https://vibelinkevent.com
 
@@ -273,11 +273,13 @@ These values live in THREE files that must stay in lockstep (change one → chan
 - `src/components/order-form/OrderFormWizard.tsx` — `rewardAmounts` dict
 - `src/components/admin/ReferralsAdmin.tsx` — `REFERRAL_REWARDS` dict
 
-### Payment channels
+### Payment channels & display currency
 
 Fully integrated: **Paystack** (card + MoMo + bank transfer, all in one gateway). Supabase Edge Functions `paystack-initialize` + `paystack-verify` handle it. Also accept manual MoMo / bank transfers recorded via Admin.
 
 Customer can choose **Full Payment** (priority + FREE Save-the-Date teaser) or **50% deposit / 50% balance**.
+
+**Display currency switcher (added 2026-12-19):** `/pricing` (cards + calculator) and `/get-started` (`PriceCalculator` sidebar + `ContactStep` summary) support an indicative `GHS / USD / GBP / EUR` display toggle via `src/lib/currency.ts`, `src/hooks/useCurrency.ts`, and `src/components/CurrencyToggle.tsx` (persisted in `localStorage.vibelink_display_currency`). **Billing, Paystack charges, Supabase records, and JSON-LD SEO schema remain strictly in canonical `GHS`.**
 
 ---
 
@@ -290,7 +292,7 @@ The Package selection step was removed 2026-07-23 — since each event has exact
 Pre-fill URL params (all case-insensitive, all optional):
 - `?package=<slug>` (from /pricing calculator + Bespoke card)
 - `?eventType=<Capitalized>` (from event pages via `EventPageTemplate`) — both params resolve to the same package lookup
-- `?addons=<csv>` — comma-separated calculator add-on IDs; only those with a clean equivalent in the order-form catalogue carry over (custom-domain, hosting-6mo/1yr, extra-revision, white-label, priority-support, ai-photo-restore). Rush 48h maps to Step 5's `deliveryUrgency=rush`.
+- `?addons=<csv>` — comma-separated add-on IDs; supports every direct `orderFormData.ts` add-on ID (e.g. `qr-checkin`, `book-a-ride`, `nearby-accommodation`, `livestream`, `momo-tracking`, `photo-booth`, `bilingual-twi`, etc.) as well as `eventPackages.ts` aliases (`hosting-6mo`, `hosting-1yr`, `twi-subtitles`, `livestream-pro`, `nsawa-dashboard`, `offering-dashboard`, `sub-domain`). Add-ons already included in or inapplicable to the chosen package are filtered out automatically. `rush-48h` (or `rush`) maps to Step 5's `deliveryUrgency=rush`.
 - `?plan=full|split`
 - `?ref=<code>`
 - `?template=<slug>` — shows "You picked X design" banner
@@ -694,6 +696,12 @@ If you want the doc on the server too (for `/root` reference), scp it manually �
 ---
 
 ## 14. Session History
+
+### December 19, 2026 session — Sprint 1 (Diaspora currency clarity, URL pre-fill & stats alignment)
+
+- **Display-only Currency Switcher (`GHS / USD / GBP / EUR`):** Added `src/lib/currency.ts`, `src/hooks/useCurrency.ts`, and `src/components/CurrencyToggle.tsx` with indicative conversion rates (Bank of Ghana Dec 2026 reference: ~11.95 GHS/USD, ~15.49 GHS/GBP, ~12.91 GHS/EUR), synced via `localStorage` (`vibelink_display_currency`) and custom window events across `/pricing` (package cards + `PricingCalculator`) and `/get-started` (`PriceCalculator` sidebar + `ContactStep` summary). Canonical `GHS` pricing, Paystack charges, Supabase order totals, and SEO JSON-LD remain unchanged.
+- **Expanded `/get-started?addons=` URL pre-fill mapping (`src/pages/GetStarted.tsx`):** Extended `CALC_TO_FORM_ADDON` to accept all valid `orderFormData.ts` add-on IDs directly (including `qr-checkin`, `book-a-ride`, `nearby-accommodation`, `photo-booth`, `livestream`, `momo-tracking`, `bilingual-twi`, etc.) plus `eventPackages.ts` aliases (`twi-subtitles`, `livestream-pro`, `nsawa-dashboard`, `offering-dashboard`, `sub-domain`), while filtering out add-ons already included in or inapplicable to the selected package.
+- **Referral stats honesty alignment (`src/pages/Referral.tsx`):** Aligned `100+ Invitations Created` → `50+ Invitations Created` and `Satisfaction` → `Satisfaction Rate` to match `HomeClosingSection.tsx` and `About.tsx` (completing the July 26 honesty pass).
 
 ### July 2026 session (2026-07-22 → 2026-07-24)
 
