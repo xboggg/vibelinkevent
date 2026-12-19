@@ -19,6 +19,9 @@ window.EVENT = {
   // Order of the day (the family has none; blank hides the section), like: { time: '10:00 AM', title: 'Guests arrive' },
   programme: [],
 
+  // Guests can share photos from this moment (Ghana time). Before it, the album shows a note instead. Blank means open now.
+  photosOpen: '2026-12-27T06:00:00Z',
+
   // Family portraits, like: 'img/portrait1.webp'
   portraits: [],
 }
