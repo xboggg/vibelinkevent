@@ -115,6 +115,12 @@ article{width:min(92%,790px);padding:30px;margin:52px auto}h2{font-size:clamp(40
 .baby{left:calc(50% - var(--group) / 2);top:10px}.balloon{right:calc(50% - var(--group) / 2);top:20px}
 .copy small,.info small{font-size:11px}
 }
+/* the sky runs down to the menu: screen minus header (57px) and menu (64px), tucked 4px under it.
+   --bar is the browser's address bar: below them the clouds melt into the sky, for when it slides away */
+@media(max-width:800px) and (min-height:501px){
+.hero{--bar:calc(100lvh - 100svh);min-height:calc(100lvh - 117px - max(6px,env(safe-area-inset-top)) + 6px - env(safe-area-inset-bottom));padding-bottom:calc(22px + var(--bar));justify-content:space-evenly;overflow:hidden}
+.cloud{bottom:calc(4px + var(--bar));-webkit-box-reflect:below -1px linear-gradient(transparent 74%,#000000b0)}
+}
 @media(max-width:800px) and (min-height:501px) and (max-height:700px){
 .info div span{display:inline;font-size:13px}.info div span:before{content:', '}
 }
