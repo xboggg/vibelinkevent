@@ -3,7 +3,8 @@
 // IMPORTANT: anyone can read this file. Do not write her full name here before the ceremony if it is a secret.
 window.EVENT = {
   name: 'Baby Aryee',
-  parents: 'Mr Aryee and Mrs Aryee',
+  invitedBy: 'Mr. Aryee',             // on the Welcome page: 'A special invitation from …'
+  parents: 'Mr Aryee and Mrs Aryee',  // signs the thank-you card
 
   // Numbers guests can reach. whatsapp: false hides the WhatsApp button for that number.
   phones: [
