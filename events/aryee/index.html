@@ -384,7 +384,7 @@ while(num.firstChild&&num.firstChild!==old)num.firstChild.remove()
 if(old){old.className='out';old.setAttribute('aria-hidden','true')}
 num.append(b);d.querySelector('.arc').style.strokeDashoffset=100-part*100;d.querySelector('.orbit').style.transform='rotate('+part*360+'deg)'
 if(i<3)d.querySelector('small').textContent=['Day','Hour','Minute'][i]+(n===1?'':'s')})}
-function card(){let c=document.createElement('canvas'),g=c.getContext('2d');c.width=1200;c.height=900;g.fillStyle='#101333';g.fillRect(0,0,1200,900);g.strokeStyle='#ffda8b';g.lineWidth=4;g.strokeRect(32,32,1136,836);g.textAlign='center';g.fillStyle='#ffda8b';g.font='italic 120px Georgia,serif';g.fillText('✦ Thank you ✦',600,330);g.fillStyle='ivory';g.font='42px Georgia,serif';g.fillText('Your love and prayers mean the world to us.',600,480);g.fillText('With love, '+E.parents,600,630);let a=document.createElement('a');a.download='Thank-you.png';a.href=c.toDataURL();a.click()}
+function card(){let a=document.createElement('a');a.download='Thank-you-card.jpg';a.href='img/thank-you-card.jpg';document.body.append(a);a.click();a.remove()} // the family's card, made in ChatGPT (20 Dec)
 
 // ---- family page ----
 let book=null,tab='',pics={}
