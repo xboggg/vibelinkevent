@@ -12,10 +12,12 @@ window.EVENT = {
     { number: '0244686302', whatsapp: true },
   ],
 
-  venue: '',              // like 'Global View Hotel'; only the town shows until venueConfirmed is true
+  venue: 'Buduburam',     // like 'Global View Hotel'; only the town shows until venueConfirmed is true
   town: 'Kasoa',
-  landmark: '',           // like "Opposite the main station"
-  venueConfirmed: false,  // change to true once the family has confirmed the venue
+  landmark: 'Near the Budumburam 2 TotalEnergies filling station', // like "Opposite the main station"
+  pin: '5.5183100,-0.4714040',         // the exact spot on Google Maps; blank searches by name instead
+  mapCode: 'GG9H+8CH Buduburam, Ghana', // the same spot as a Google code, for guests' calendars
+  venueConfirmed: true,   // change to true once the family has confirmed the venue
 
   // Order of the day (the family has none; blank hides the section), like: { time: '10:00 AM', title: 'Guests arrive' },
   programme: [],
