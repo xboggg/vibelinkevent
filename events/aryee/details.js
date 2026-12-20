@@ -12,8 +12,8 @@ window.EVENT = {
     { number: '0244686302', whatsapp: true },
   ],
 
-  venue: 'Buduburam',     // like 'Global View Hotel'; only the town shows until venueConfirmed is true
-  town: 'Kasoa',
+  venue: 'Aryee Residence', // like 'Global View Hotel'; only the town shows until venueConfirmed is true
+  town: 'Buduburam, Kasoa',
   landmark: 'Near the Budumburam 2 TotalEnergies filling station', // like "Opposite the main station"
   pin: '5.5183100,-0.4714040',         // the exact spot on Google Maps; blank searches by name instead
   mapCode: 'GG9H+8CH Buduburam, Ghana', // the same spot as a Google code, for guests' calendars
