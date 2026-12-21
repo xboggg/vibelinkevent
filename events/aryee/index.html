@@ -209,6 +209,36 @@ form label.drop{position:relative;display:grid;place-items:center;min-height:150
 .info .area{font-style:normal}@media(max-width:800px){.info .area{display:none}}
 .info .way{white-space:nowrap;color:#ffda8b;text-decoration:underline;text-underline-offset:3px;font-family:system-ui;padding:10px 12px;margin:-10px -12px}
 article a.way:not(.gold){padding:10px 22px;border:1px solid #edc37c;border-radius:28px;color:#ffda8b}
+/* the music bubble: gold ring spins, sound bars dance and notes float up while it plays; a soft glow invites a tap while waiting */
+button.tune{position:fixed;z-index:45;right:max(18px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:62px;height:62px;min-height:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;isolation:isolate;color:#ffda8b;background:radial-gradient(circle at 34% 28%,#4a3a92,#1a1d4c 62%,#0e1133);box-shadow:0 10px 28px #04061bcc,inset 0 1px 0 #ffffff22;transition:transform .25s var(--ease,ease),box-shadow .3s}
+button.tune:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 32px #04061bcc,0 0 24px #ffbd4d44}
+button.tune:active{transform:scale(.94)}
+.tune:before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;background:conic-gradient(from var(--a,0deg),#ffda8b,#ff8fb3,#d9b8ff,#8fd6ff,#ffda8b);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 calc(100% - 2.5px));opacity:.55}
+.tune.on:before{opacity:1;animation:tring 3.5s linear infinite}
+.tune:after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-2;border:2px solid #ffda8b;opacity:0;pointer-events:none}
+.tune.on:after{animation:tripple 2.4s ease-out infinite}
+.tune.wait:after{animation:tripple 1.8s ease-out infinite}
+.tune .eq{display:none;align-items:flex-end;gap:3px;height:22px}
+.tune .eq i{width:4px;height:100%;border-radius:3px;background:linear-gradient(#fff3cf,#ffc45c);transform-origin:bottom;animation:teq 1s ease-in-out infinite}
+.tune .eq i:nth-child(2){animation-delay:-.35s;animation-duration:.8s}.tune .eq i:nth-child(3){animation-delay:-.6s;animation-duration:1.15s}.tune .eq i:nth-child(4){animation-delay:-.2s;animation-duration:.9s}
+.tune.on .eq{display:flex}.tune.on .tri{display:none}
+.tune .tri{width:26px;height:26px;margin-left:3px;fill:#ffda8b;filter:drop-shadow(0 0 6px #ffbd4d88)}
+.tune.wait .tri{animation:tbreathe 1.6s ease-in-out infinite}
+.tune .note{position:absolute;left:50%;top:6px;font:700 15px/1 Georgia,serif;color:#ffda8b;opacity:0;pointer-events:none;text-shadow:0 0 8px #ffbd4d}
+.tune.on .note{animation:tnote 3.6s ease-out infinite}
+.tune.on .note:nth-of-type(2){animation-delay:1.2s;color:#ffb3cd}.tune.on .note:nth-of-type(3){animation-delay:2.4s;color:#d9b8ff}
+.tune .hint{position:absolute;right:calc(100% + 12px);top:50%;translate:8px -50%;white-space:nowrap;padding:7px 13px;border:1px solid #edc37c88;border-radius:20px;background:#141842f2;color:#fff6dc;font:500 14px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px #04061b99;opacity:0;pointer-events:none;transition:opacity .35s,translate .35s}
+.tune.say .hint{opacity:1;translate:0 -50%}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes tring{to{--a:360deg}}
+@keyframes tripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+@keyframes teq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes tbreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes tnote{0%{opacity:0;transform:translate(-50%,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + 18px),-58px) rotate(18deg)}}
+@media(max-width:800px){button.tune{right:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px}.tune .eq{height:19px}body:has(input:focus,textarea:focus) .tune{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.tune:before,.tune:after,.tune .note,.tune .eq i,.tune .tri{animation:none!important}.tune .eq i{transform:scaleY(.7)}}
+.still .tune .eq i{transform:scaleY(.7)}.still .tune:before,.still .tune:after{animation:none!important}
+
 /* the maker's credit: a gold name that shimmers and a beating heart (stops with Pause motion) */
 footer a.credit{gap:.35em;padding:7px 16px;border:1px solid #edc37c77;border-radius:30px;background:#191d46aa;color:#f8f2ff;box-shadow:0 0 18px #ffbd4d22;transition:box-shadow .3s,translate .3s}
 footer a.credit:hover{translate:0 -2px;box-shadow:0 0 26px #ffbd4d55}
@@ -259,19 +289,30 @@ footer{position:relative;z-index:1}
 @media(min-width:801px) and (max-width:1020px){.duo #clock .dials{flex-wrap:wrap;max-width:300px;margin:auto}.duo .dial{flex:0 0 40%}}
 </style>
 <header><a href="#welcome"><b>☾</b> The Aryees</a><nav><a href="#welcome"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg>Welcome</a><a href="#ceremony"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6H21V21H3ZM7 3V8M17 3V8M3 11H21M8 16H11"/></svg>Ceremony</a><a href="#gallery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17L9 11L13 15L17 11L21 15M15 8H16"/></svg>Gallery</a><a href="#wishes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z"/></svg>Wishes</a><a href="#rsvp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5H21V19H3ZM3 6L12 13L21 6"/></svg>RSVP</a></nav><button onclick="location.hash='rsvp'">RSVP</button></header>
-<main id="app"><article><small>Outdooring Ceremony</small><h1>Baby Aryee</h1><p>A special invitation from Mr. Aryee to celebrate the outdooring of his daughter on Sunday, 27 December 2026 at 12:00 PM GMT, at the Aryee Residence, Buduburam, Kasoa.</p></article></main><footer><a href="#thanks">Thank-you card</a><button onclick="music(this)">♫ Play music</button><button onclick="document.body.classList.toggle('still');this.textContent=document.body.classList.contains('still')?'Resume motion':'Pause motion'">Pause motion</button><a href="#host">Family page</a><a class="credit" href="https://vibelinkevent.com" target="_blank" rel="noopener">Made with <i aria-label="love">♥</i> by <b>VibeLink Event</b></a></footer>
-<dialog id="modal"></dialog><dialog id="viewer" aria-label="Photo"></dialog>
+<main id="app"><article><small>Outdooring Ceremony</small><h1>Baby Aryee</h1><p>A special invitation from Mr. Aryee to celebrate the outdooring of his daughter on Sunday, 27 December 2026 at 12:00 PM GMT, at the Aryee Residence, Buduburam, Kasoa.</p></article></main><footer><a href="#thanks">Thank-you card</a><button onclick="document.body.classList.toggle('still');this.textContent=document.body.classList.contains('still')?'Resume motion':'Pause motion'">Pause motion</button><a href="#host">Family page</a><a class="credit" href="https://vibelinkevent.com" target="_blank" rel="noopener">Made with <i aria-label="love">♥</i> by <b>VibeLink Event</b></a></footer>
+<button id="tune" class="tune" type="button" aria-label="Play the music" aria-pressed="false" onclick="toggleTune()"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><svg class="tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><b class="note" aria-hidden="true">♪</b><b class="note" aria-hidden="true">♫</b><b class="note" aria-hidden="true">♪</b><span id="tunehint" class="hint" aria-live="polite"></span></button><dialog id="modal"></dialog><dialog id="viewer" aria-label="Photo"></dialog>
 <script src="details.js"></script>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),E=window.EVENT
 const START=Date.parse('2026-12-27T12:00:00Z')
 const MAX_MB=10 // biggest photo a guest may choose; the phone then shrinks it before sending
-let state={wish:[],photo:[]},token='',route='',ctx,timer
+let state={wish:[],photo:[]},token='',route=''
 try{token=sessionStorage.getItem('familyKey')||''}catch{}
 
 // ---- small helpers ----
-function music(btn){if(timer){clearInterval(timer);timer=null;ctx.close();btn.textContent='♫ Play music';return}
-ctx=new AudioContext();let i=0;function note(){let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.frequency.value=[392,494,587,740,659,587,494,440,330,392,494,587,523,494,392,294][i++%16];o.connect(g).connect(ctx.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+2);o.start();o.stop(t+2)}note();timer=setInterval(note,640);btn.textContent='♫ Stop music'}
+/* music: the family's Ghanaian highlife track ("Atlas • Ghana" by Vadim_Makes_Sound, Pixabay Content License).
+   It tries to start by itself; phones and browsers often block sound until the first tap, so then it starts on the first tap anywhere.
+   A guest who stops it stays stopped on later visits. The private Family page never starts it by itself. */
+const song=new Audio('audio/atlas-ghana.mp3');song.loop=true;song.preload='auto';let fadeT,sayT,waiting=false,away=false
+function tune(m){const b=$('tune');if(!b)return;const on=!song.paused;b.classList.toggle('on',on);b.classList.toggle('wait',waiting&&!on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Stop the music':'Play the music');if(m!==undefined){const h=$('tunehint');h.textContent=m;b.classList.toggle('say',!!m);clearTimeout(sayT);if(m&&on)sayT=setTimeout(()=>b.classList.remove('say'),4500)}}
+function fade(to){clearInterval(fadeT);fadeT=setInterval(()=>{const v=song.volume+(to>song.volume?.05:-.05);if(Math.abs(to-v)<.05){song.volume=to;clearInterval(fadeT);if(!to)song.pause()}else song.volume=Math.min(1,Math.max(0,v))},60)}
+function playSong(){song.volume=0;return song.play().then(()=>{waiting=false;unhook();fade(.6);tune('Tap to stop the music')},e=>{song.pause();tune();throw e})}
+function wake(e){if(e&&e.target.closest&&e.target.closest('#tune'))return;playSong().catch(()=>{})}
+const hooks=['pointerdown','pointerup','touchend','keydown','click'];function hook(){hooks.forEach(k=>addEventListener(k,wake,{capture:true,passive:true}))}function unhook(){hooks.forEach(k=>removeEventListener(k,wake,{capture:true}))}
+function toggleTune(){if(!song.paused){fade(0);unhook();waiting=false;localStorage.setItem('aryeeMusic','off');setTimeout(()=>tune(''),450)}else{localStorage.setItem('aryeeMusic','on');playSong().catch(()=>tune('Tap again for music'))}}
+song.addEventListener('play',()=>tune());song.addEventListener('pause',()=>tune())
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!song.paused){away=true;song.pause()}else if(!document.hidden&&away){away=false;song.play().catch(()=>{})}})
+if(localStorage.getItem('aryeeMusic')!=='off'&&!location.hash.startsWith('#host'))playSong().catch(()=>{waiting=true;hook();tune('Tap anywhere for music ♪')})
 function pop(s){$('modal').innerHTML=s+'<p><button onclick="$(\'modal\').close()">Close</button></p>';if(!$('modal').open)$('modal').showModal()}
 const oops=m=>pop('<h3>Please check</h3><p>'+esc(m)+'</p>')
 async function api(what,v){
